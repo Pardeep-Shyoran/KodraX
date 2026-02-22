@@ -1,0 +1,126 @@
+.pageNotFoundContainer {
+	min-height: 94vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2rem 1rem;
+}
+
+.pageNotFoundCard {
+	width: min(92vw, 520px);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 0.85rem;
+	padding: 2rem 1.5rem;
+	border: 1px solid var(--border-color);
+	border-radius: 18px;
+	background-color: var(--background-color-opacity);
+	box-shadow: 0 10px 25px var(--box-shadow-color);
+}
+
+.pageNotFoundTitle {
+	font-family: var(--font-family1);
+	font-size: clamp(3rem, 10vw, 6rem);
+	line-height: 1;
+	color: var(--text-color2);
+}
+
+.pageNotFoundText {
+	font-size: 1.2rem;
+	font-weight: 700;
+	color: var(--text-color);
+}
+
+.pageNotFoundSubText {
+	max-width: 40ch;
+	color: var(--text-color4);
+	font-size: 0.95rem;
+}
+
+.buttonWrapper {
+	margin-top: 0.7rem;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	gap: 0.8rem;
+	flex-wrap: wrap;
+}
+
+.homeButton,
+.backButton {
+	border: none;
+	border-radius: 10px;
+	padding: 0.72rem 1rem;
+	min-width: 130px;
+	font-size: 0.95rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.homeButton {
+	background-color: var(--primary-color);
+	color: var(--text-color);
+}
+
+.backButton {
+	background-color: transparent;
+	color: var(--text-color2);
+	border: 1px solid var(--border-color);
+}
+
+.homeButton:hover,
+.backButton:hover {
+	opacity: 0.92;
+}
+
+.homeButton:active,
+.backButton:active {
+	transform: translateY(1px);
+}
+
+@media (max-width: 768px) {
+	.pageNotFoundContainer {
+		padding: 1.5rem 0.85rem;
+		min-height: 90vh;
+	}
+
+	.pageNotFoundCard {
+		padding: 1.5rem 1rem;
+		border-radius: 14px;
+		gap: 0.7rem;
+	}
+
+	.pageNotFoundText {
+		font-size: 1.1rem;
+	}
+
+	.pageNotFoundSubText {
+		font-size: 0.9rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.pageNotFoundTitle {
+		font-size: clamp(2.5rem, 18vw, 4rem);
+	}
+
+	.pageNotFoundText {
+		font-size: 1rem;
+	}
+
+	.buttonWrapper {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.6rem;
+	}
+
+	.homeButton,
+	.backButton {
+		width: 100%;
+		min-width: 0;
+		padding: 0.7rem 0.9rem;
+	}
+}

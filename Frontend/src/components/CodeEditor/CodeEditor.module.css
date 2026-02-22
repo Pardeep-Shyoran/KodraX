@@ -1,0 +1,17 @@
+.codeEditor {
+	/* min-height: 380px; */
+	height: 40vh;
+	/* max-height: 620px; */
+	width: 100%;
+	border-radius: 18px;
+	overflow: hidden;
+	border: 1px solid var(--stroke);
+	background: var(--panel-strong);
+}
+
+@media (max-width: 640px) {
+	.codeEditor {
+		height: 56vh;
+		min-height: 320px;
+	}
+}

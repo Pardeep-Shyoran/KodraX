@@ -1,0 +1,63 @@
+.section {
+	max-height: 48vh;
+	overflow: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.sectionTitle {
+	margin: 0;
+	font-size: 14px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	color: var(--muted);
+}
+
+.emptyState {
+	margin: 0;
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.userList {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.userItem {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px;
+	border-radius: 16px;
+	background: var(--panel-strong);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.avatar {
+	width: 40px;
+	height: 40px;
+	border-radius: 14px;
+	display: grid;
+	place-items: center;
+	font-weight: 700;
+	font-size: 13px;
+	background: linear-gradient(135deg, rgba(255, 138, 61, 0.9), rgba(255, 218, 147, 0.9));
+	color: #3b1a03;
+}
+
+.userName {
+	margin: 0;
+	font-weight: 600;
+}
+
+.userRole {
+	margin: 4px 0 0;
+	font-size: 12px;
+	color: var(--muted);
+}

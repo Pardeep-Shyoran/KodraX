@@ -1,0 +1,147 @@
+@import url('https://fonts.googleapis.com/css2?family=Antonio:wght@100..700&family=Bitcount+Single:wght@100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Onest:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Syne:wght@400..800&family=Yellowtail&display=swap');
+
+
+:root {
+  --primary-color: #558d34;
+  --secondary-color: #8b6f47;
+  --background-color: #1a1612;
+  --background-color-opacity: rgba(26, 22, 18, 0.85);
+  --text-color: #f5f1eb;
+  --text-color2: #ffb366;
+  --border-color: #3d3530;
+  --box-shadow-color: rgba(255, 255, 255, 0.08);
+  --drop-shadow-color: rgba(255, 255, 255, 0.4);
+  --text-color3: #6b5d50;
+  --text-color4: #7c6e5f;
+  --text-color5: #a0917f;
+
+  /* Font families */
+  --font-family: 'Arial', sans-serif;
+  --font-family1: 'Antonio', sans-serif;
+  --font-family2: 'Bitcount Single', sans-serif;
+  --font-family3: 'Montserrat', sans-serif;
+  --font-family4: 'Onest', sans-serif;
+  --font-family5: 'Roboto', sans-serif;
+  --font-family6: 'Syne', sans-serif;
+  --font-family7: 'Poppins', sans-serif;
+  --font-family8: "Yellowtail", cursive;
+}
+
+/* Light theme variables */
+[data-theme="light"] {
+  --primary-color: #4a7c2a;
+  --secondary-color: #7c5942;
+  --background-color: #faf9f6;
+  --background-color-opacity: rgba(255, 255, 255, 0.85);
+  --text-color: #2d2520;
+  --text-color2: #ff9933;
+  --border-color: #d4cdc3;
+  --box-shadow-color: rgba(0, 0, 0, 0.08);
+  --drop-shadow-color: rgba(0, 0, 0, 0.4);
+  --text-color3: #a0826d;
+  --text-color4: #8b7d6f;
+  --text-color5: #6b5d50;
+}
+
+/* Dark theme variables */
+[data-theme="dark"] {
+  --primary-color: #558d34;
+  --secondary-color: #8b6f47;
+  --background-color: #1a1612;
+  --background-color-opacity: rgba(26, 22, 18, 0.85);
+  --text-color: #f5f1eb;
+  --text-color2: #ffb366;
+  --border-color: #3d3530;
+  --box-shadow-color: rgba(255, 255, 255, 0.08);
+  --drop-shadow-color: rgba(255, 255, 255, 0.4);
+  --text-color3: #6b5d50;
+  --text-color4: #7c6e5f;
+  --text-color5: #a0917f;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  font-family: var(--font-family4);
+  min-height: 100%;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  max-width: 1550px;
+  margin: 0 auto;
+}
+
+::selection {
+  background-color: var(--text-color2);
+  color: var(--text-color);
+}
+
+::-moz-selection {
+  background-color: var(--text-color2);
+  color: var(--text-color);
+}
+
+/* Custom Scrollbar for WebKit browsers (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;  /* fallback or theme variable */
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--text-color4); /* or any custom color */
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--); /* lighter shade on hover */
+}
+
+.Toastify__toast-container {
+  width: 360px;
+}
+
+.custom-toast {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--background-color-opacity);
+  color: var(--text-color);
+  font-family: var(--font-family4);
+  box-shadow: 0 12px 28px var(--box-shadow-color);
+  backdrop-filter: blur(8px);
+}
+
+.custom-toast-body {
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.custom-toast-progress {
+  background: linear-gradient(90deg, var(--primary-color), var(--text-color2));
+}
+
+.Toastify__toast--success {
+  border-left: 4px solid var(--text-color2);
+}
+
+.Toastify__toast--error {
+  border-left: 4px solid var(--secondary-color);
+}
+
+.Toastify__close-button {
+  color: var(--text-color4);
+  opacity: 0.85;
+}
+
+.Toastify__close-button:hover {
+  opacity: 1;
+}
