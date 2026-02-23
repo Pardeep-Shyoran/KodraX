@@ -1,0 +1,148 @@
+.homeContainer {
+	min-height: 94dvh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-direction: column;
+	gap: 1.5rem;
+	padding: clamp(1rem, 3vw, 2rem) 1rem;
+}
+
+.logoWrapper {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.logo {
+	width: clamp(90px, 20vw, 120px);
+	max-width: 100%;
+	height: auto;
+	object-fit: contain;
+	filter: drop-shadow(0 6px 20px var(--drop-shadow-color));
+}
+
+.formCard {
+	width: min(94vw, 440px);
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+	background-color: var(--background-color-opacity);
+	border: 1px solid var(--border-color);
+	border-radius: 16px;
+	padding: clamp(1rem, 2.5vw, 1.5rem) clamp(0.9rem, 3vw, 1.25rem);
+	box-shadow: 0 10px 25px var(--box-shadow-color);
+}
+
+.formTitle {
+	color: var(--text-color2);
+	font-weight: 600;
+	font-size: 0.95rem;
+	margin-bottom: 0.25rem;
+}
+
+.formInput {
+	width: 100%;
+	padding: 0.75rem 0.9rem;
+	border-radius: 10px;
+	border: 1px solid var(--border-color);
+	background-color: transparent;
+	color: var(--text-color);
+	font-size: 0.95rem;
+	outline: none;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.formInput::placeholder {
+	color: var(--text-color4);
+}
+
+.formInput:focus {
+	border-color: var(--primary-color);
+	box-shadow: 0 0 0 3px var(--box-shadow-color);
+}
+
+.input-error {
+	border-color: var(--text-color2);
+	box-shadow: 0 0 0 2px var(--box-shadow-color);
+}
+
+.errorText {
+	margin-top: 0.35rem;
+	font-size: 0.82rem;
+	color: var(--text-color2);
+}
+
+.joinButton {
+	margin-top: 0.35rem;
+	border: none;
+	border-radius: 10px;
+	padding: 0.75rem 1rem;
+	font-size: 0.95rem;
+	font-weight: 600;
+	cursor: pointer;
+	background-color: var(--primary-color);
+	color: var(--text-color);
+	transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.joinButton:hover {
+	opacity: 0.92;
+}
+
+.joinButton:active {
+	transform: translateY(1px);
+}
+
+.helperText {
+	font-size: 0.9rem;
+	color: var(--text-color4);
+	line-height: 1.45;
+}
+
+.createLink {
+	color: var(--text-color2);
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.createLink:hover {
+	text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+	.homeContainer {
+		gap: 1rem;
+		padding: 1rem 0.75rem;
+	}
+
+	.formCard {
+		width: 100%;
+		border-radius: 14px;
+		gap: 0.75rem;
+	}
+
+	.formTitle {
+		font-size: 0.9rem;
+	}
+
+	.formInput,
+	.joinButton {
+		font-size: 0.9rem;
+		padding: 0.7rem 0.85rem;
+	}
+
+	.helperText {
+		font-size: 0.85rem;
+	}
+}
+
+@media (min-width: 768px) {
+	.homeContainer {
+		gap: 1.75rem;
+	}
+
+	.formCard {
+		width: min(70vw, 460px);
+	}
+}

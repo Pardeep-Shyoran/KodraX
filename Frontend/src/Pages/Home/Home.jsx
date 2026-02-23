@@ -1,79 +1,47 @@
-import styles from "./Home.module.css";
-import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
-import { v4 as uuidv4 } from "uuid";
-import { toast } from "react-toastify";
+import { Link } from "react-router-dom";
 import Footer from "../../components/Footer/Footer";
+import styles from "./Home.module.css";
 
 const Home = () => {
-  const { 
-    register, 
-    handleSubmit, 
-    setValue,
-    formState: { errors, isSubmitting }
-   } = useForm();
-
-   const navigate = useNavigate();
-
-  const roomHandler = (data) => {
-    // console.log(data);
-    if (!data.roomId || !data.userName) {
-      toast.error("Both Room ID and User Name are required!");
-      return;
-    }
-    toast.success("Room joined successfully!");
-    navigate(`/editor/${data.roomId}`, { state: { userName: data.userName, roomId: data.roomId } });
-  };
-
-  const createRoomHandler = () => {
-    const newRoomId = uuidv4();
-    setValue("roomId", newRoomId);
-  };
-
   return (
-    <div className={styles.homeContainer}>
-      <div className={styles.logoWrapper}>
-        <img
-          className={styles.logo}
-          src="/app-icon6.png"
-          alt="App logo"
-        />
-      </div>
+    <div className={styles.page}>
+      <section className={styles.hero}>
+        <img className={styles.logo} src="/app-icon6.png" alt="KodraX logo" />
 
-      <form className={styles.formCard} onSubmit={handleSubmit(roomHandler)}>
-        <p className={styles.formTitle}>Paste Invitation Room ID</p>
+        <p className={styles.badge}>Real-time Collaborative Coding</p>
 
-        <div>
-          <input
-            className={`${styles.formInput} ${errors.roomId ? styles["input-error"] : ""}`}
-            {...register("roomId", { required: "Room ID is required" })}
-            type="text"
-            placeholder="Enter Room ID"
-          />
-          {errors.roomId && <p className={styles.errorText}>{errors.roomId.message}</p>}
-        </div>
+        <h1 className={styles.heading}>Code together, faster.</h1>
 
-        <div>
-          <input
-            className={`${styles.formInput} ${errors.userName ? styles["input-error"] : ""}`}
-            {...register("userName", { required: "User Name is required" })}
-            type="text"
-            placeholder="Enter User Name"
-          />
-          {errors.userName && <p className={styles.errorText}>{errors.userName.message}</p>}
-        </div>
-
-        <button className={styles.joinButton} type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Joining..." : "Join"}
-        </button>
-
-        <p className={styles.helperText}>
-          If you don't have a room ID, create{" "}
-          <Link className={styles.createLink} onClick={createRoomHandler}>
-            new room
-          </Link>
+        <p className={styles.subHeading}>
+          KodraX helps teams join shared editor rooms and solve problems side by side with a clean,
+          focused workflow.
         </p>
-      </form>
+
+        <div className={styles.ctaRow}>
+          <Link to="/login" className={styles.primaryButton}>
+            Get Started
+          </Link>
+          <Link to="/room" className={styles.secondaryButton}>
+            Join Room
+          </Link>
+        </div>
+
+        <div className={styles.highlights}>
+          <article className={styles.card}>
+            <h3>Live Collaboration</h3>
+            <p>Work with teammates in the same room with instant updates.</p>
+          </article>
+          <article className={styles.card}>
+            <h3>Room-Based Flow</h3>
+            <p>Create or join a room quickly and jump straight into coding.</p>
+          </article>
+          <article className={styles.card}>
+            <h3>Minimal Distraction</h3>
+            <p>Stay focused with a clean interface designed for problem-solving.</p>
+          </article>
+        </div>
+      </section>
+
       <Footer />
     </div>
   );
