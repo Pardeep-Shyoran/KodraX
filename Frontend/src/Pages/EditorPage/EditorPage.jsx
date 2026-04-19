@@ -6,6 +6,48 @@ import Output from "../../components/Output/Output";
 import { CODE_SNIPPETS } from "../../Constants/Snippets.constant";
 import { executeCode } from "../../api/codeConfig";
 
+const getReadableOutputLines = ({
+  hasError,
+  compileOutput,
+  stderr,
+  message,
+  stdout,
+}) => {
+  const rawOutput = hasError
+    ? compileOutput || stderr || message || "Execution failed."
+    : stdout || message || stderr || compileOutput || "Program executed with no output.";
+
+  const normalizedLines = rawOutput
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .filter((line) => line.length > 0);
+
+  if (!hasError) {
+    return normalizedLines;
+  }
+
+  const resultLines = [];
+
+  const keyIssueLine = normalizedLines.find(
+    (line) =>
+      line.toLowerCase().includes("error:") ||
+      line.toLowerCase().includes("exception") ||
+      line.toLowerCase().includes("traceback")
+  );
+
+  if (keyIssueLine) {
+    resultLines.push(`Main Issue: ${keyIssueLine}`);
+  }
+
+  const details = normalizedLines.slice(0, 10);
+  if (details.length) {
+    resultLines.push("Details:");
+    resultLines.push(...details);
+  }
+
+  return resultLines;
+};
+
 const EditorPage = () => {
   const editorRef = useRef(null);
   const [clients] = useState([
@@ -18,6 +60,8 @@ const EditorPage = () => {
   const [runState, setRunState] = useState({
     status: "ready",
     lines: [],
+    badgeLabel: "Ready",
+    badgeType: "Idle",
   });
 
   const handleSelectLanguage = (nextLanguage) => {
@@ -26,45 +70,70 @@ const EditorPage = () => {
     setRunState({
       status: "ready",
       lines: [],
+      badgeLabel: "Ready",
+      badgeType: "Idle",
     });
   };
 
   const runCode = async () => {
     const sourceCode = editorRef.current?.getValue() ?? value;
-    const executionPayload = {
-      language,
-      sourceCode,
-    };
 
-    if (!executionPayload.sourceCode.trim()) {
+    if (!sourceCode.trim()) {
       setRunState({
         status: "error",
         lines: ["No code to run."],
+        badgeLabel: "Error",
+        badgeType: "Error",
       });
       return;
     }
 
     try {
-      const response = await executeCode(executionPayload.language, executionPayload.sourceCode);
-      console.log("Execution response:", response);
       setRunState({
-        status: "success",
-        lines: response.output.split("\n"),
+        status: "running",
+        lines: ["Executing code..."],
+        badgeLabel: "Running",
+        badgeType: "Running",
+      });
+
+      const response = await executeCode(language, sourceCode);
+
+      const compileOutput = response.compile_output?.trim();
+      const stderr = response.stderr?.trim();
+      const message = response.message?.trim();
+      const stdout = response.stdout?.trim();
+      const statusId = response.status?.id;
+      const statusDescription = response.status?.description || "Unknown";
+
+      const hasError = [6, 11, 12, 13].includes(statusId);
+
+      const resultLines = getReadableOutputLines({
+        hasError,
+        compileOutput,
+        stderr,
+        message,
+        stdout,
+      });
+
+      setRunState({
+        status: hasError ? "error" : "success",
+        lines: resultLines,
+        badgeLabel: statusDescription,
+        badgeType: hasError ? "Error" : "Success",
       });
     } catch (error) {
+      const apiErrorMessage =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error.message;
+
       setRunState({
         status: "error",
-        lines: ["Error executing code: " + error.message],
+        lines: ["Error executing code: " + apiErrorMessage],
+        badgeLabel: "Execution Error",
+        badgeType: "Error",
       });
     }
-
-    setRunState({
-      status: "ready",
-      lines: [
-        `Run wiring is ready for ${executionPayload.language}.`,
-        "Connect this payload to your backend executor to get runtime output.",
-      ],
-    });
   };
 
 
@@ -113,7 +182,13 @@ const EditorPage = () => {
             }}
             onCodeChange={setValue}
           />
-          <Output status={runState.status} lines={runState.lines} language={language} />
+          <Output
+            status={runState.status}
+            lines={runState.lines}
+            language={language}
+            badgeLabel={runState.badgeLabel}
+            badgeType={runState.badgeType}
+          />
         </div>
       </div>
     </>

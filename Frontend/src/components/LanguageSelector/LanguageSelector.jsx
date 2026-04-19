@@ -1,5 +1,8 @@
 import Styles from "./LanguageSelector.module.css";
-import { LANGUAGE_VERSIONS } from "../../Constants/Language.constant.js";
+import {
+  LANGUAGE_LABELS,
+  LANGUAGE_VERSIONS,
+} from "../../Constants/Language.constant.js";
 
 const languages = Object.entries(LANGUAGE_VERSIONS);
 
@@ -18,7 +21,7 @@ const LanguageSelector = ({ language, onSelect }) => {
         >
           {languages.map(([language, version]) => (
             <option key={language} value={language}>
-              {language.charAt(0).toUpperCase() + language.slice(1)} ({version})
+              {(LANGUAGE_LABELS[language] || language)} ({version})
             </option>
           ))}
         </select>

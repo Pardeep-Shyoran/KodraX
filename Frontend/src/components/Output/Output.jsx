@@ -1,14 +1,31 @@
 import Styles from "./Output.module.css";
 
-const Output = ({ status = "ready", lines = [], language}) => {
+const Output = ({
+  status = "ready",
+  lines = [],
+  language,
+  badgeLabel: apiBadgeLabel,
+  badgeType: apiBadgeType,
+}) => {
   const badgeLabel =
-    status === "running"
+    apiBadgeLabel ||
+    (status === "running"
       ? "Running"
       : status === "success"
       ? "Success"
       : status === "error"
       ? "Error"
-      : "Ready";
+      : "Ready");
+
+  const badgeType =
+    apiBadgeType ||
+    (status === "running"
+      ? "Running"
+      : status === "success"
+      ? "Success"
+      : status === "error"
+      ? "Error"
+      : "Idle");
 
   return (
     <section className={Styles.outputPanel}>
@@ -19,7 +36,10 @@ const Output = ({ status = "ready", lines = [], language}) => {
             Runtime logs and execution response.
           </p>
         </div>
-        <span className={Styles.outputBadge}>{badgeLabel}</span>
+        <div className={Styles.outputBadges}>
+          <span className={Styles.outputBadge}>Status: {badgeLabel}</span>
+          <span className={Styles.outputBadge}>Type: {badgeType}</span>
+        </div>
       </div>
 
       <div className={Styles.outputBody}>
@@ -29,7 +49,10 @@ const Output = ({ status = "ready", lines = [], language}) => {
           </p>
         ) : (
           lines.map((line, index) => (
-            <p key={`${line}-${index}`}>
+            <p
+              key={`${line}-${index}`}
+              className={line.startsWith("Main Issue:") ? Styles.metaLine : ""}
+            >
               <span className={Styles.info}>
                 {status === "error" ? "✖" : "→"}
               </span>{" "}

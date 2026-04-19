@@ -19,6 +19,14 @@
 	gap: 14px;
 }
 
+.outputBadges {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
 .outputTitle {
 	margin: 0 0 4px;
 	font-family: "Space Grotesk", "Trebuchet MS", sans-serif;
@@ -58,6 +66,13 @@
 
 .outputBody p {
 	margin: 0;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.metaLine {
+	color: #f7f4c8;
+	font-weight: 700;
 }
 
 .success {
