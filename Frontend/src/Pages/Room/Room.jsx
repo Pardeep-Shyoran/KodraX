@@ -1,6 +1,7 @@
 import styles from "./Room.module.css";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { toast } from "react-toastify";
 import Footer from "../../components/Footer/Footer";
@@ -14,6 +15,16 @@ const Room = () => {
    } = useForm();
 
    const navigate = useNavigate();
+   const location = useLocation();
+
+   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const roomIdFromQuery = params.get("roomId");
+
+    if (roomIdFromQuery) {
+      setValue("roomId", roomIdFromQuery);
+    }
+   }, [location.search, setValue]);
 
   const roomHandler = (data) => {
     // console.log(data);
@@ -22,7 +33,9 @@ const Room = () => {
       return;
     }
     toast.success("Room joined successfully!");
-    navigate(`/editor/${data.roomId}`, { state: { userName: data.userName, roomId: data.roomId } });
+    navigate(`/editor/${data.roomId}`, {
+      state: { username: data.userName, roomId: data.roomId },
+    });
   };
 
   const createRoomHandler = () => {

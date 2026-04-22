@@ -7,6 +7,8 @@ const Editor = ({
   value,
   onSelectLanguage,
   onRun,
+  onFormat,
+  onShare,
   onEditorMount,
   onCodeChange,
 }) => {
@@ -25,10 +27,10 @@ const Editor = ({
           <button className={Styles.ghostBtn} type="button" onClick={onRun}>
             Run
           </button>
-          <button className={Styles.ghostBtn} type="button">
+          <button className={Styles.ghostBtn} type="button" onClick={onFormat}>
             Format
           </button>
-          <button className={Styles.accentBtn} type="button">
+          <button className={Styles.accentBtn} type="button" onClick={onShare}>
             Share
           </button>
         </div>

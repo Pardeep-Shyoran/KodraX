@@ -1,0 +1,13 @@
+import { configDotenv } from "dotenv";
+import app from "./src/app.js";
+import server from "./src/socketIOserver.js";
+
+configDotenv();
+
+const PORT = process.env.PORT || 3000;
+
+
+
+server.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});

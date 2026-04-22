@@ -16,7 +16,7 @@ const LanguageSelector = ({ language, onSelect }) => {
         <select
           className={Styles.select}
           id="language-selector"
-          defaultValue={language}
+          value={language}
           onChange={(e) => onSelect(e.target.value)}
         >
           {languages.map(([language, version]) => (
