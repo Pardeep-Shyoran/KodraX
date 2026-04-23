@@ -47,8 +47,10 @@ const Register = () => {
   }, [searchParams]);
 
   const handleGoogleAuth = () => {
-    const backendUrl =
-      import.meta.env.VITE_CODE_EXECUTION_BACKEND_URL || "http://localhost:3000";
+    const backendUrl = (
+      import.meta.env.VITE_CODE_EXECUTION_BACKEND_URL || "http://localhost:3000"
+    ).replace(/\/+$/, "");
+
     window.location.href = `${backendUrl}/api/auth/google`;
   };
 
