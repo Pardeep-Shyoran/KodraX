@@ -55,12 +55,15 @@ app.use(cors({
 app.use("/api/auth", authRouter);
 app.use("/api/room", roomRouter);
 
+const normalizedBackendUrl = config.BACKEND_URL.replace(/\/+$/, '');
+const googleCallbackUrl = `${normalizedBackendUrl}/api/auth/google/callback`;
+
 
 // Configure Passport to use Google OAuth 2.0 strategy
 passport.use(new GoogleStrategy({
   clientID: process.env.GOOGLE_CLIENT_ID,
   clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-  callbackURL: '/api/auth/google/callback',
+  callbackURL: googleCallbackUrl,
 }, async (accessToken, refreshToken, profile, done) => {
   try {
     const googleId = profile?.id;
