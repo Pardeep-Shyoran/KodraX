@@ -1,10 +1,11 @@
-import { configDotenv } from "dotenv";
 import app from "./src/app.js";
 import server from "./src/socketIOserver.js";
+import connectDB from "./src/config/database.js";
+import config from "./src/config/config.js";
 
-configDotenv();
+connectDB();
 
-const PORT = process.env.PORT || 3000;
+const PORT = config.PORT || 3000;
 
 
 

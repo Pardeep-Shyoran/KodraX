@@ -10,6 +10,23 @@ import { ACTIONS } from "../../Constants/Socket.constant";
 import { useLocation, useNavigate, Navigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
+const LANGUAGE_FILE_EXTENSIONS = {
+  javascript: "js",
+  python: "py",
+  java: "java",
+  cpp: "cpp",
+  c: "c",
+  typescript: "ts",
+  php: "php",
+  csharp: "cs",
+  ruby: "rb",
+  go: "go",
+  swift: "swift",
+  kotlin: "kt",
+  rust: "rs",
+  r: "r",
+};
+
 const getReadableOutputLines = ({
   hasError,
   compileOutput,
@@ -57,14 +74,48 @@ const EditorPage = () => {
   const codeRef = useRef(CODE_SNIPPETS.javascript);
   const languageRef = useRef("javascript");
   const isApplyingRemoteChangeRef = useRef(false);
+  const copyIconTimerRef = useRef(null);
+  const inviteIconTimerRef = useRef(null);
   const location = useLocation();
   const { roomId } = useParams();
   const username = location.state?.username || location.state?.userName;
+  const roomName = location.state?.roomName;
 
   const reactNavigator = useNavigate();
   const [clients, setClients] = useState([]);
+  const [isRoomIdCopied, setIsRoomIdCopied] = useState(false);
+  const [isInviteCopied, setIsInviteCopied] = useState(false);
 
   const socketRef = useRef(null);
+
+  const emitLeaveAndDisconnect = () => {
+    const activeSocket = socketRef.current;
+    if (!activeSocket) {
+      return;
+    }
+
+    activeSocket.emit(ACTIONS.LEAVE, {
+      roomId,
+      roomName,
+      code: codeRef.current,
+      language: languageRef.current,
+    });
+
+    activeSocket.disconnect();
+    socketRef.current = null;
+  };
+
+  useEffect(() => {
+    return () => {
+      if (copyIconTimerRef.current) {
+        clearTimeout(copyIconTimerRef.current);
+      }
+      if (inviteIconTimerRef.current) {
+        clearTimeout(inviteIconTimerRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     if (!roomId || !username) {
       return;
@@ -86,6 +137,7 @@ const EditorPage = () => {
       socketRef.current.emit(ACTIONS.JOIN, {
         roomId,
         username,
+        roomName,
       })
 
       // Listen for the JOINED event to update the clients list and show notifications
@@ -145,15 +197,27 @@ const EditorPage = () => {
 
     init();
 
+      const handleWindowUnload = () => {
+        emitLeaveAndDisconnect();
+      };
+
+      window.addEventListener("beforeunload", handleWindowUnload);
+
       return () => {
-        socketRef.current.disconnect();
-        socketRef.current.off('connect_error');
-        socketRef.current.off('connect_failed');
-        socketRef.current.off(ACTIONS.JOINED);
-        socketRef.current.off(ACTIONS.DISCONNECTED);
-        socketRef.current.off(ACTIONS.CODE_CHANGE);
-        socketRef.current.off(ACTIONS.EXECUTION_START);
-        socketRef.current.off(ACTIONS.EXECUTION_RESULT);
+        window.removeEventListener("beforeunload", handleWindowUnload);
+
+        const activeSocket = socketRef.current;
+        if (activeSocket) {
+          activeSocket.off('connect_error');
+          activeSocket.off('connect_failed');
+          activeSocket.off(ACTIONS.JOINED);
+          activeSocket.off(ACTIONS.DISCONNECTED);
+          activeSocket.off(ACTIONS.CODE_CHANGE);
+          activeSocket.off(ACTIONS.EXECUTION_START);
+          activeSocket.off(ACTIONS.EXECUTION_RESULT);
+        }
+
+        emitLeaveAndDisconnect();
       };
 
   }, [location.state, reactNavigator, roomId]);
@@ -181,6 +245,13 @@ const EditorPage = () => {
   const handleCopyRoomId = async () => {
     try {
       await copyToClipboard(roomId);
+      setIsRoomIdCopied(true);
+      if (copyIconTimerRef.current) {
+        clearTimeout(copyIconTimerRef.current);
+      }
+      copyIconTimerRef.current = setTimeout(() => {
+        setIsRoomIdCopied(false);
+      }, 4500);
       toast.success("Room ID copied to clipboard.");
     } catch {
       toast.error("Unable to copy the room ID.");
@@ -190,6 +261,13 @@ const EditorPage = () => {
   const handleInvitePeople = async () => {
     try {
       await copyToClipboard(roomInviteLink);
+      setIsInviteCopied(true);
+      if (inviteIconTimerRef.current) {
+        clearTimeout(inviteIconTimerRef.current);
+      }
+      inviteIconTimerRef.current = setTimeout(() => {
+        setIsInviteCopied(false);
+      }, 4500);
       toast.success("Invite link copied to clipboard.");
     } catch {
       toast.error("Unable to copy the invite link.");
@@ -252,8 +330,31 @@ const EditorPage = () => {
     await handleInvitePeople();
   };
 
+  const handleDownloadCode = () => {
+    const sourceCode = editorRef.current?.getValue() ?? value ?? "";
+    const fileExtension = LANGUAGE_FILE_EXTENSIONS[languageRef.current] || "txt";
+    const roomFileBaseName = (roomName || roomId || "room-code")
+      .trim()
+      .replace(/[<>:"/\\|?*\x00-\x1F]/g, "_")
+      .replace(/\s+/g, "_") || "room-code";
+    const filename = `${roomFileBaseName}.${fileExtension}`;
+
+    const blob = new Blob([sourceCode], { type: "text/plain;charset=utf-8" });
+    const downloadUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+
+    anchor.href = downloadUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(downloadUrl);
+
+    toast.success(`Downloaded ${filename}`);
+  };
+
   const handleLeaveRoom = () => {
-    socketRef.current?.disconnect();
+    emitLeaveAndDisconnect();
     toast.info("You left the room.");
     reactNavigator("/", { replace: true });
   };
@@ -429,25 +530,55 @@ const EditorPage = () => {
 
           <div className={Styles.asideActions}>
             <button
-              className={Styles.primaryBtn}
+              className={`${Styles.iconBtn} ${isRoomIdCopied ? Styles.copySuccess : ""}`}
               type="button"
               onClick={handleCopyRoomId}
+              title="Copy Room ID"
+              aria-label={isRoomIdCopied ? "Room ID copied" : "Copy Room ID"}
             >
-              Copy Room Id
+              {isRoomIdCopied ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                </svg>
+              )}
             </button>
             <button
-              className={Styles.ghostBtn}
+              className={`${Styles.iconBtn} ${isInviteCopied ? Styles.inviteSuccess : ""}`}
               type="button"
               onClick={handleInvitePeople}
+              title="Invite Friends"
+              aria-label={isInviteCopied ? "Invite link copied" : "Invite Friends"}
             >
-              Invite People
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                {isInviteCopied ? (
+                  <path d="M17 11l2.2 2.2L23 9.6" />
+                ) : (
+                  <>
+                    <line x1="20" y1="8" x2="20" y2="14" />
+                    <line x1="17" y1="11" x2="23" y2="11" />
+                  </>
+                )}
+              </svg>
             </button>
             <button
-              className={Styles.dangerBtn}
+              className={`${Styles.iconBtn} ${Styles.leaveBtn}`}
               type="button"
               onClick={handleLeaveRoom}
+              title="Leave Room"
+              aria-label="Leave Room"
             >
-              Leave Room
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
             </button>
           </div>
         </aside>
@@ -459,6 +590,7 @@ const EditorPage = () => {
             onRun={runCode}
             onFormat={handleFormatCode}
             onShare={handleShareRoom}
+            onDownload={handleDownloadCode}
             onEditorMount={(editor) => {
               editorRef.current = editor;
             }}

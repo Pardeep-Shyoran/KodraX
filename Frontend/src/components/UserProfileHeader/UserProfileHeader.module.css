@@ -1,0 +1,95 @@
+.profilePanel {
+  position: fixed;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--background-color-opacity);
+  backdrop-filter: blur(7px);
+  border-radius: 14px;
+  padding: 0.5rem 0.65rem;
+  box-shadow: 0 8px 22px var(--box-shadow-color);
+  max-width: min(92vw, 380px);
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-color);
+  background-color: var(--primary-color);
+  flex-shrink: 0;
+}
+
+.meta {
+  min-width: 0;
+}
+
+.title {
+  font-size: 0.84rem;
+  color: var(--text-color2);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.subtitle {
+  font-size: 0.72rem;
+  color: var(--text-color4);
+  margin-top: 0.08rem;
+}
+
+.actionButton {
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.42rem 0.62rem;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--text-color);
+  background-color: var(--primary-color);
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.actionButton:hover {
+  opacity: 0.9;
+}
+
+.actionButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .profilePanel {
+    right: 0.6rem;
+    top: 0.6rem;
+    gap: 0.5rem;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .title {
+    max-width: 100px;
+    font-size: 0.8rem;
+  }
+
+  .subtitle {
+    font-size: 0.68rem;
+  }
+
+  .actionButton {
+    font-size: 0.72rem;
+    padding: 0.38rem 0.52rem;
+  }
+}

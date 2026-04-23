@@ -97,6 +97,66 @@
 	border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.runBtn {
+	width: 56px;
+	height: 44px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.runIcon {
+	width: 36px;
+	height: 36px;
+	color: var(--accent-2);
+}
+
+.formatBtn {
+	width: 98px;
+	height: 44px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.formatIcon {
+	width: 24px;
+	height: 24px;
+	color: var(--text);
+}
+
+.shareBtn {
+	width: 56px;
+	height: 44px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.shareIcon {
+	width: 32px;
+	height: 32px;
+	color: #003026;
+}
+
+.downloadBtn {
+	width: 56px;
+	height: 44px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.downloadIcon {
+	width: 24px;
+	height: 24px;
+	color: var(--text);
+}
+
 .ghostBtn:hover,
 .accentBtn:hover {
 	transform: translateY(-2px);

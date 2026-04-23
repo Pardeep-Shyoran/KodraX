@@ -5,6 +5,12 @@ const API = axios.create({
   baseURL: import.meta.env.VITE_CODE_EXECUTION_API_URL || "https://ce.judge0.com",
 });
 
+const AUTH_API = axios.create({
+  baseURL: import.meta.env.VITE_CODE_EXECUTION_BACKEND_URL || "http://localhost:3000",
+  withCredentials: true,
+});
+let accessToken = "";
+
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
@@ -55,4 +61,95 @@ export const executeCode = async (language, sourceCode) => {
     compile_output: decodeBase64Utf8(data.compile_output),
     message: decodeBase64Utf8(data.message),
   };
+};
+
+export const registerUser = async (payload) => {
+  const response = await AUTH_API.post("/api/auth/register", payload);
+  return response.data;
+};
+
+export const loginUser = async (payload) => {
+  const response = await AUTH_API.post("/api/auth/login", payload);
+  if (response?.data?.accessToken) {
+    accessToken = response.data.accessToken;
+  }
+  return response.data;
+};
+
+export const logoutUser = async () => {
+  const response = await AUTH_API.post("/api/auth/logout");
+  accessToken = "";
+  return response.data;
+};
+
+const getAuthorizationHeader = () => {
+  return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+};
+
+export const refreshAccessToken = async () => {
+  const response = await AUTH_API.get("/api/auth/refresh-token");
+  if (response?.data?.accessToken) {
+    accessToken = response.data.accessToken;
+  }
+  return response.data;
+};
+
+export const getMe = async () => {
+  const response = await AUTH_API.get("/api/auth/get-me", {
+    headers: getAuthorizationHeader(),
+  });
+  return response.data;
+};
+
+export const verifyUserSession = async () => {
+  try {
+    if (!accessToken) {
+      await refreshAccessToken();
+    }
+    await getMe();
+    return true;
+  } catch {
+    try {
+      await refreshAccessToken();
+      await getMe();
+      return true;
+    } catch {
+      accessToken = "";
+      return false;
+    }
+  }
+};
+
+export const clearAuthSession = () => {
+  accessToken = "";
+};
+
+export const createRoom = async (payload) => {
+  try {
+    const response = await AUTH_API.post("/api/room/create", payload, {
+      headers: getAuthorizationHeader(),
+    });
+    return response.data;
+  } catch {
+    await refreshAccessToken();
+    const retryResponse = await AUTH_API.post("/api/room/create", payload, {
+      headers: getAuthorizationHeader(),
+    });
+    return retryResponse.data;
+  }
+};
+
+export const getMyRooms = async () => {
+  try {
+    const response = await AUTH_API.get("/api/room/mine", {
+      headers: getAuthorizationHeader(),
+    });
+    return response.data;
+  } catch {
+    await refreshAccessToken();
+    const retryResponse = await AUTH_API.get("/api/room/mine", {
+      headers: getAuthorizationHeader(),
+    });
+    return retryResponse.data;
+  }
 };

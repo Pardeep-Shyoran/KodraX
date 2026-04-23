@@ -1,8 +1,14 @@
 import Styles from "./Login.module.css";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { loginUser } from "../../api/codeConfig";
 
 const Login = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
     register,
     handleSubmit,
@@ -16,8 +22,28 @@ const Login = () => {
   });
 
   const onSubmit = async (data) => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    console.log("Login form submitted:", data);
+    try {
+      const response = await loginUser(data);
+
+      toast.success(response?.message || "Logged in successfully");
+      navigate("/dashboard", { replace: true });
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || "Unable to login right now. Please try again."
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (searchParams.get("googleAuth") === "failed") {
+      toast.error("Google authentication failed. Please try again.");
+    }
+  }, [searchParams]);
+
+  const handleGoogleAuth = () => {
+    const backendUrl =
+      import.meta.env.VITE_CODE_EXECUTION_BACKEND_URL || "http://localhost:3000";
+    window.location.href = `${backendUrl}/api/auth/google`;
   };
 
   return (
@@ -79,6 +105,14 @@ const Login = () => {
 
           <button className={Styles.submitBtn} type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Signing in..." : "Login"}
+          </button>
+
+          <div className={Styles.divider}>
+            <span>or</span>
+          </div>
+
+          <button className={Styles.googleBtn} type="button" onClick={handleGoogleAuth}>
+            Continue with Google
           </button>
 
           <p className={Styles.footerText}>

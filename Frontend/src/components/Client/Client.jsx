@@ -15,19 +15,23 @@ const Client = ({ clients = [] }) => {
 
   return (
     <div className={Styles.section}>
-      <h3 className={Styles.sectionTitle}>People</h3>
+      <div className={Styles.sectionHeader}>
+        <h3 className={Styles.sectionTitle}>Connected People</h3>
+        <span className={Styles.peopleCount}>{clients.length}</span>
+      </div>
       {clients.length === 0 ? (
         <p className={Styles.emptyState}>No one else is here yet.</p>
       ) : (
         <ul className={Styles.userList}>
           {clients.map((client) => (
             <li key={client.socketId} className={Styles.userItem}>
-              <span className={Styles.avatar}>
-                {getAvatarInitials(client.username)}
-              </span>
-              <div>
+              <span className={Styles.avatar}>{getAvatarInitials(client.username)}</span>
+              <div className={Styles.userMeta}>
                 <p className={Styles.userName}>{client.username}</p>
-                <p className={Styles.userRole}>{client.role}</p>
+                <div className={Styles.userFoot}>
+                  <span className={Styles.statusDot} aria-hidden="true" />
+                  <p className={Styles.userRole}>{client.role || "Member"}</p>
+                </div>
               </div>
             </li>
           ))}
