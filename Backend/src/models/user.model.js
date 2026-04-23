@@ -17,16 +17,16 @@ const userSchema = new mongoose.Schema({
         required: function () {
             return this.authProvider === "local";
         },
-        unique: [ true, "Phone number must be unique" ],
-        sparse: true,
+        trim: true,
+        default: undefined,
     },
     github_username: {
         type: String,
         required: function () {
             return this.authProvider === "local";
         },
-        unique: [ true, "GitHub username must be unique" ],
-        sparse: true,
+        trim: true,
+        default: undefined,
     },
     password: {
         type: String,
@@ -45,6 +45,28 @@ const userSchema = new mongoose.Schema({
         sparse: true,
     },
 })
+
+userSchema.index(
+    { phone: 1 },
+    {
+        unique: true,
+        partialFilterExpression: {
+            authProvider: "local",
+            phone: { $exists: true, $type: "string", $ne: "" },
+        },
+    }
+);
+
+userSchema.index(
+    { github_username: 1 },
+    {
+        unique: true,
+        partialFilterExpression: {
+            authProvider: "local",
+            github_username: { $exists: true, $type: "string", $ne: "" },
+        },
+    }
+);
 
 
 const userModel = mongoose.model("users", userSchema);
