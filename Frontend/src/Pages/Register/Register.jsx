@@ -1,14 +1,12 @@
 import { Link } from "react-router-dom";
 import Styles from "./Register.module.css";
 import { useForm } from "react-hook-form";
-import { useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { registerUser } from "../../api/codeConfig";
 
 const Register = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const {
     register,
     handleSubmit,
@@ -38,20 +36,6 @@ const Register = () => {
         error?.response?.data?.message || "Unable to register right now. Please try again."
       );
     }
-  };
-
-  useEffect(() => {
-    if (searchParams.get("googleAuth") === "failed") {
-      toast.error("Google authentication failed. Please try again.");
-    }
-  }, [searchParams]);
-
-  const handleGoogleAuth = () => {
-    const backendUrl = (
-      import.meta.env.VITE_CODE_EXECUTION_BACKEND_URL || "http://localhost:3000"
-    ).replace(/\/+$/, "");
-
-    window.location.href = `${backendUrl}/api/auth/google`;
   };
 
   return (
@@ -194,14 +178,6 @@ const Register = () => {
 
           <button className={Styles.submitBtn} type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Creating account..." : "Register"}
-          </button>
-
-          <div className={Styles.divider}>
-            <span>or</span>
-          </div>
-
-          <button className={Styles.googleBtn} type="button" onClick={handleGoogleAuth}>
-            Continue with Google
           </button>
 
           <p className={Styles.footerText}>Already have an account? Sign in from <Link to="/login">here</Link>.</p>

@@ -14,35 +14,19 @@ const userSchema = new mongoose.Schema({
     },
     phone: {
         type: String,
-        required: function () {
-            return this.authProvider === "local";
-        },
+        required: [ true, "Phone number is required" ],
         unique: [ true, "Phone number must be unique" ],
         sparse: true,
     },
     github_username: {
         type: String,
-        required: function () {
-            return this.authProvider === "local";
-        },
+        required: [ true, "GitHub username is required" ],
         unique: [ true, "GitHub username must be unique" ],
         sparse: true,
     },
     password: {
         type: String,
-        required: function () {
-            return this.authProvider === "local";
-        }
-    },
-    authProvider: {
-        type: String,
-        enum: ["local", "google"],
-        default: "local",
-    },
-    googleId: {
-        type: String,
-        unique: true,
-        sparse: true,
+        required: [ true, "Password is required" ]
     },
 })
 
