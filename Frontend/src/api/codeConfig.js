@@ -65,6 +65,9 @@ export const executeCode = async (language, sourceCode) => {
 
 export const registerUser = async (payload) => {
   const response = await AUTH_API.post("/api/auth/register", payload);
+  if (response?.data?.accessToken) {
+    accessToken = response.data.accessToken;
+  }
   return response.data;
 };
 
