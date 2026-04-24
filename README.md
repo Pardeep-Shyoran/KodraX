@@ -1,272 +1,271 @@
-# 🚀 KodraX – Real-Time Collaborative Code Editor
+# KodraX
 
-KodraX is a **real-time collaborative code editor** that allows multiple users to write and edit code simultaneously in a shared environment. It provides instant synchronization, cursor awareness, secure authentication, and scalable architecture using modern web technologies.
+KodraX is a real-time collaborative code editor built with a React frontend and a Node.js backend. It is designed for authenticated room-based coding sessions, live code synchronization, shared execution results, and persistent room state stored in MongoDB.
 
----
+## Project Summary
 
-## 📌 Features
+The app lets a user register or log in, create a collaboration room, invite others with a room link or room ID, edit code together in real time, and run code through Judge0. Room content is saved in the database so sessions can be restored later, and the original room owner is preserved when a room already exists.
 
-### 🔥 Core Features
+## Main Features
 
-- ⚡ Real-time collaborative editing using WebSockets
-- 👥 Multi-user cursor awareness and presence tracking
-- 🏠 Room-based collaboration with unique session IDs
-- 🎨 Syntax highlighting with Monaco Editor
-- 🔐 Secure authentication using JWT
-- 🗂 Code persistence and version history
-- 📡 Low latency synchronization (<200ms target)
-- 📱 Responsive UI (Desktop, Tablet, Mobile)
+- JWT-based authentication with access-token refresh flow
+- Protected routes for dashboard, room, and editor pages
+- Room creation with a unique room ID and room name
+- Room joining by pasting a room ID or using an invite link
+- Real-time code synchronization through Socket.IO
+- Language switching inside the editor
+- Default starter templates for each supported language
+- Shared execution flow using Judge0 CE
+- Execution state and output broadcast to room members
+- Persisted room state on code changes, leave, and disconnect
+- Dashboard view for rooms created by the current user
+- Clipboard copy and share actions for room invites
+- Participant list and join/leave notifications
 
-### 🧠 Advanced Features
+## How The App Works
 
-- Microservices architecture
-- Role-based access control (Admin, Editor, Viewer)
-- Scalable backend using Redis Pub/Sub
-- Conflict resolution using OT / CRDT principles
-- Modular architecture for future extensibility
+1. A user logs in or registers through the backend auth endpoints.
+2. The frontend checks the current session before allowing access to protected routes.
+3. A room is created or joined from the Room page using a room ID, room name, and username.
+4. The editor connects to the Socket.IO server and loads the current room code and language.
+5. Any code or language change is broadcast to other connected clients.
+6. The current room state is saved in MongoDB so reconnecting users get the latest content.
+7. Code execution runs through Judge0 and the resulting output is shared with the room.
 
----
+## Tech Stack
 
-## 🏗️ System Architecture
+- Frontend: React, Vite, React Router, Monaco Editor, Axios, Socket.IO client, React Toastify, React Hook Form
+- Backend: Node.js, Express, Socket.IO, Mongoose, JWT, Morgan, CORS, cookie-parser
+- Database: MongoDB
+- Code execution: Judge0 CE
 
-Frontend (React + Monaco Editor)
-        │
-REST APIs + WebSockets (Socket.IO)
-        │
-Backend Microservices (Node.js + Express)
-   ├── Auth Service
-   ├── Room Service
-   └── Collaboration Service
-        │
-Database Layer
-   ├── MongoDB
-   └── Redis
+## Repository Structure
 
----
+```text
+KodraX/
+├── Backend/
+│   ├── package.json
+│   ├── server.js
+│   └── src/
+│       ├── app.js
+│       ├── socketIOserver.js
+│       ├── config/
+│       │   ├── config.js
+│       │   └── database.js
+│       ├── controllers/
+│       │   ├── auth.controller.js
+│       │   └── room.controller.js
+│       ├── models/
+│       │   ├── room.model.js
+│       │   └── user.model.js
+│       └── routes/
+│           ├── auth.routes.js
+│           └── room.routes.js
+└── Frontend/
+    ├── package.json
+    ├── vite.config.js
+    ├── index.html
+    └── src/
+        ├── App.jsx
+        ├── main.jsx
+        ├── socket.js
+        ├── api/
+        │   └── codeConfig.js
+        ├── Constants/
+        │   ├── Language.constant.js
+        │   ├── Snippets.constant.js
+        │   └── Socket.constant.js
+        ├── components/
+        ├── Pages/
+        └── Routes/
+```
 
-## 🛠️ Tech Stack
+## Frontend Details
 
-### Frontend
-- React.js
-- Monaco Editor
-- HTML5 / CSS3 / JavaScript
+The frontend is a Vite application organized around route-based pages and reusable editor components.
+
+### Pages
+
+- Home: landing page for unauthenticated users
+- Login: user sign-in page
+- Register: user registration page
+- Dashboard: shows the current user profile and rooms they created
+- Room: lets a user create a new room or join an existing one
+- EditorPage: collaborative editor experience for a specific room
+- PageNotFound: fallback route for unknown paths
+
+### Core Components
+
+- `UserProfileHeader`: user identity and account actions
+- `Footer`: shared footer across pages
+- `Client`: connected room participant list
+- `Editor`: main editor layout wrapper
+- `CodeEditor`: Monaco editor integration
+- `LanguageSelector`: language selection UI
+- `Output`: execution result display
+- `AppToastContainer`: toast notifications
+
+### Frontend Behavior
+
+- Protected routes redirect to login if the session is invalid
+- Logged-in users are redirected from login and register pages to the dashboard
+- The Room page pre-fills the username from the profile when available
+- The editor page supports copying the room ID, copying an invite link, and sharing through the browser share API when available
+- The editor can reset the current buffer back to the language’s default snippet
+- Execution status is tracked so the UI can show whether code is ready, running, or finished
+
+## Backend Details
+
+The backend entry point is `Backend/server.js`, which connects to MongoDB and starts the HTTP and Socket.IO server.
+
+### API Routes
+
+- `GET /api/auth/get-me` - get the current user
+- `GET /api/auth/refresh-token` - refresh the access token
+- `POST /api/auth/register` - register a new user
+- `POST /api/auth/login` - log in a user
+- `POST /api/auth/logout` - log out the user
+- `POST /api/room/create` - create a room record
+- `GET /api/room/mine` - get rooms created by the current user
+
+### Socket Events
+
+- `join`
+- `joined`
+- `disconnected`
+- `code-change`
+- `sync-code`
+- `execution-start`
+- `execution-result`
+- `leave`
+
+### Backend Behavior
+
+- Room join loads existing room state or creates a new room record when needed
+- The original room owner is preserved if the room already has owner metadata
+- Code and language changes are saved immediately to the database
+- Room state is also persisted on leave and on disconnect as a fallback
+- Disconnect events remove the user from the active socket map and notify the room
+
+## Supported Languages
+
+The editor and Judge0 integration currently support:
+
+- JavaScript
+- Python
+- Java
+- C++
+- C
+- TypeScript
+- PHP
+- C#
+- Ruby
+- Go
+- Swift
+- Kotlin
+- Rust
+- R
+
+Each language has a default code template so a room opens with a working starter snippet.
+
+## Data Model
+
+### User Collection
+
+The user model stores:
+
+- `username`
+- `email`
+- `phone`
+- `github_username`
+- `password`
+
+### Room Collection
+
+The room model stores:
+
+- `roomId`
+- `roomName`
+- `code`
+- `language`
+- `createdBy`
+- `createdByUserId`
+- `createdByEmail`
+- Timestamps for creation and updates
+
+## Environment Variables
 
 ### Backend
-- Node.js
-- Express.js
-- Socket.IO
-- JWT Authentication
 
-### Database
-- MongoDB
-- Redis
+Create a `.env` file inside `Backend/`.
 
-### Deployment
-- Docker / Kubernetes (optional)
-- AWS / Azure / Vercel
-
----
-
-## 📂 Project Modules
-
-### Authentication Module
-- User registration and login
-- JWT-based session management
-- Role-based permissions
-
-### Room Management
-- Create and join collaborative rooms
-- Unique UUID room identification
-- Participant management
-
-### Collaboration Module
-- Real-time code synchronization
-- Cursor tracking
-- Conflict resolution algorithms
-- Broadcasting updates
-
-### Persistence Module
-- Code snapshots stored in MongoDB
-- Version history and rollback
-
-### Dashboard
-- Active rooms overview
-- User activity monitoring
-
----
-
-## ⚙️ Installation & Setup
-
-### Prerequisites
-
-- Node.js (>= 16)
-- MongoDB
-- Redis (optional)
-- npm or yarn
-
-### Clone Repository
-
-```bash
-git clone https://github.com/your-username/kodrax.git
-cd kodrax
-```
-
-### Install Dependencies
-
-Backend:
-
-```bash
-cd server
-npm install
-```
-
-Frontend:
-
-```bash
-cd client
-npm install
-```
-
-### Environment Variables
-
-Create a `.env` file in the server folder:
-
-```
-PORT=5000
-MONGO_URI=your_mongodb_connection
+```env
+PORT=3000
+MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_secret_key
-REDIS_URL=your_redis_url
+NODE_ENV=development
+BACKEND_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:5173
 ```
 
-### Run Application
+`PORT`, `MONGO_URI`, and `JWT_SECRET` are required by the backend config loader.
 
-Backend:
+### Frontend
+
+Create a `.env` file inside `Frontend/` if you need to override the defaults.
+
+```env
+VITE_CODE_EXECUTION_API_URL=https://ce.judge0.com
+VITE_CODE_EXECUTION_BACKEND_URL=http://localhost:3000
+```
+
+`VITE_CODE_EXECUTION_API_URL` is used for Judge0, and `VITE_CODE_EXECUTION_BACKEND_URL` is used for auth and room API calls.
+
+## Install And Run
+
+### Backend
 
 ```bash
+cd Backend
+npm install
 npm run dev
 ```
 
-Frontend:
+### Frontend
 
 ```bash
-npm start
+cd Frontend
+npm install
+npm run dev
 ```
 
----
+### Production Build
 
-## 🚀 Usage
-
-1. Register or login
-2. Create a collaboration room
-3. Share room link with others
-4. Start coding together in real time
-
----
-
-## 🧪 Testing
-
-- Unit Testing (Jest, Mocha)
-- Integration Testing
-- System Testing
-- Performance Testing
-- Security Testing
-
----
-
-## 📊 Performance Goals
-
-- Synchronization latency: < 200ms
-- High concurrency support
-- Efficient memory usage
-- Scalable distributed services
-
----
-
-## 🔐 Security Features
-
-- JWT Authentication
-- HTTPS communication
-- Role-based access control
-- Secure WebSocket connections
-- Input validation
-
----
-
-## 🔮 Future Scope
-
-- 💬 Integrated live chat
-- 📁 File explorer support
-- ▶️ Code execution environment
-- ☁️ Cloud deployment with load balancing
-- 🤖 AI-assisted coding
-- 🏢 Commercial SaaS version
-
----
-
-## 📸 Screenshots
-
-(Add your screenshots here)
-
-```
-/screenshots/editor.png
-/screenshots/dashboard.png
-/screenshots/login.png
+```bash
+cd Frontend
+npm run build
 ```
 
----
+## Typical User Flow
 
-## 📁 Folder Structure
+1. Register or log in.
+2. Open the dashboard to see your created rooms.
+3. Create a new room or join an existing one.
+4. Share the room ID or invite link with another user.
+5. Code together in the editor and watch changes sync live.
+6. Run code and review the shared output.
 
-```
-kodrax/
-│── client/
-│   ├── src/
-│   ├── components/
-│   └── pages/
-│
-│── server/
-│   ├── controllers/
-│   ├── services/
-│   ├── models/
-│   └── routes/
-│
-│── README.md
-│── package.json
-```
+## Notes For Future Maintenance
 
----
+- Keep this README aligned with the current folder structure when files are added or renamed.
+- Update the supported language list if a new Judge0 language is added.
+- Update the socket event list if new collaboration events are introduced.
+- Document any new environment variables when frontend or backend configuration changes.
 
-## 👨‍💻 Author
+## Author
 
-**Pardeep**  
-B.Tech Computer Science & Engineering  
+Pardeep Shyoran
 
----
+## License
 
-## 📜 License
-
-This project is licensed under the MIT License.
-
----
-
-## ⭐ Contribution
-
-Contributions are welcome!
-
-1. Fork the repository
-2. Create a new branch
-3. Commit changes
-4. Submit a pull request
-
----
-
-## 💡 Why This Project is Important
-
-KodraX demonstrates:
-
-- Real-time systems design
-- Distributed architecture
-- Full-stack MERN expertise
-- Scalable backend engineering
-
-It serves as a **portfolio-grade project for software engineering interviews**.
+MIT
