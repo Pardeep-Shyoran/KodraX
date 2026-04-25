@@ -2,6 +2,8 @@
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
+	min-height: 0;
+	height: 100%;
 	animation: fadeUp 0.6s ease forwards;
 }
 
@@ -39,6 +41,9 @@
 	background: var(--panel);
 	border: 1px solid var(--stroke);
 	box-shadow: var(--shadow);
+	min-height: 0;
+	flex: 1;
+	overflow: hidden; /* Added to prevent overflow */
 }
 
 .editorArea {
@@ -48,7 +53,8 @@
 	background: rgba(8, 12, 14, 0.6);
 	border: 1px solid rgba(255, 255, 255, 0.06);
 	overflow: hidden;
-	min-height: 320px;
+	min-height: 0;
+	flex: 1;
 }
 
 .lineNumbers {
@@ -69,6 +75,7 @@
 	line-height: 1.6;
 	color: #d7e6ed;
 	overflow: auto;
+	min-height: 0;
 }
 
 .codeBlock pre {

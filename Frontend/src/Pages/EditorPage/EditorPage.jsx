@@ -43,8 +43,30 @@ const getReadableOutputLines = ({
     .map((line) => line.trimEnd())
     .filter((line) => line.length > 0);
 
+  const lowerLines = normalizedLines.map((line) => line.toLowerCase());
+  const hasMissingInputError = lowerLines.some(
+    (line) =>
+      line.includes("eoferror: eof when reading a line") ||
+      line.includes("unexpected end of input") ||
+      line.includes("no line found")
+  );
+
   if (!hasError) {
     return normalizedLines;
+  }
+
+  if (hasMissingInputError) {
+    const errorLine =
+      normalizedLines.find((line) => line.toLowerCase().includes("eoferror")) ||
+      normalizedLines.find((line) => line.toLowerCase().includes("unexpected end of input")) ||
+      normalizedLines.find((line) => line.toLowerCase().includes("no line found"));
+
+    return [
+      "Main Issue: Runtime input is missing or incomplete.",
+      errorLine ? `Error: ${errorLine}` : "Error: Input stream ended unexpectedly.",
+      "Fix: Fill Program Input (stdin) with all required values before running.",
+      "Tip: Provide input in the exact order and format your program expects.",
+    ];
   }
 
   const resultLines = [];
@@ -225,6 +247,7 @@ const EditorPage = () => {
   
   const [language, setLanguage] = useState("javascript");
   const [value, setValue] = useState(CODE_SNIPPETS.javascript);
+  const [runtimeInput, setRuntimeInput] = useState("");
   const [runState, setRunState] = useState({
     status: "ready",
     lines: [],
@@ -428,7 +451,7 @@ const EditorPage = () => {
         badgeType: "Running",
       });
 
-      const response = await executeCode(language, sourceCode);
+      const response = await executeCode(language, sourceCode, runtimeInput);
 
       const compileOutput = response.compile_output?.trim();
       const stderr = response.stderr?.trim();
@@ -437,7 +460,7 @@ const EditorPage = () => {
       const statusId = response.status?.id;
       const statusDescription = response.status?.description || "Unknown";
 
-      const hasError = [6, 11, 12, 13].includes(statusId);
+      const hasError = Boolean(statusId && statusId !== 3);
 
       const resultLines = getReadableOutputLines({
         hasError,
@@ -602,6 +625,9 @@ const EditorPage = () => {
             language={language}
             badgeLabel={runState.badgeLabel}
             badgeType={runState.badgeType}
+            runtimeInput={runtimeInput}
+            onRuntimeInputChange={setRuntimeInput}
+            isRunning={runState.status === "running"}
           />
         </div>
       </div>

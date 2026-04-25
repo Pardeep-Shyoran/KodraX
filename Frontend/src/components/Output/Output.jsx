@@ -6,6 +6,9 @@ const Output = ({
   language,
   badgeLabel: apiBadgeLabel,
   badgeType: apiBadgeType,
+  runtimeInput = "",
+  onRuntimeInputChange,
+  isRunning = false,
 }) => {
   const badgeLabel =
     apiBadgeLabel ||
@@ -60,6 +63,24 @@ const Output = ({
             </p>
           ))
         )}
+      </div>
+
+      <div className={Styles.inputSection}>
+        <label className={Styles.inputLabel} htmlFor="runtime-input">
+          Program Input (stdin)
+        </label>
+        <textarea
+          id="runtime-input"
+          className={Styles.inputArea}
+          value={runtimeInput}
+          onChange={(event) => onRuntimeInputChange?.(event.target.value)}
+          placeholder={"Enter all input lines here.\nExample:\n5\n10 20 30 40 50"}
+          disabled={isRunning}
+          spellCheck={false}
+        />
+        <p className={Styles.inputHint}>
+          For programs like <code>input()</code>, type the full stdin here before running.
+        </p>
       </div>
     </section>
   );

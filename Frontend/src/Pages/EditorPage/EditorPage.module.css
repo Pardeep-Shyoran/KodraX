@@ -12,7 +12,9 @@
 	--accent-2: #3ed3b7;
 	--danger: #f0534d;
 	--shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+	height: 100vh;
 	min-height: 100vh;
+	overflow: hidden;
 	display: grid;
 	grid-template-columns: 300px minmax(0, 1fr);
 	gap: 28px;
@@ -25,7 +27,9 @@
 }
 
 .aside {
-    max-height: 90vh;
+	height: 100%;
+	min-height: 0;
+	max-height: calc(100vh - 64px);
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
@@ -120,10 +124,13 @@
 }
 
 .mainContent {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) 320px;
 	gap: 20px;
 	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	height: 100%;
 }
 
 .iconBtn {
@@ -295,9 +302,20 @@
 	.editorPage {
 		grid-template-columns: 1fr;
 		padding: 20px;
+		height: auto;
+		overflow: auto;
 	}
 
 	.mainContent {
 		width: 100%;
+		overflow: visible;
+		height: auto;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.aside {
+		max-height: none;
+		height: auto;
 	}
 }

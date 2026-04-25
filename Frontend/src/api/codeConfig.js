@@ -39,7 +39,7 @@ const decodeBase64Utf8 = (value) => {
   }
 };
 
-export const executeCode = async (language, sourceCode) => {
+export const executeCode = async (language, sourceCode, stdin = "") => {
   const languageId = JUDGE0_LANGUAGES[language]?.id;
 
   if (!languageId) {
@@ -48,6 +48,7 @@ export const executeCode = async (language, sourceCode) => {
 
   const response = await API.post("/submissions?base64_encoded=true&wait=true", {
     source_code: encodeBase64Utf8(sourceCode),
+    stdin: encodeBase64Utf8(stdin),
     language_id: languageId,
   });
 
