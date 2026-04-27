@@ -78,8 +78,11 @@ const Dashboard = () => {
           </p>
 
           <div className={styles.ctaRow}>
-            <Link to="/room" className={styles.primaryButton}>
-              Go to Room
+            <Link to="/room/join" className={styles.primaryButton}>
+              Join Room
+            </Link>
+            <Link to="/room/new" className={styles.secondaryButton}>
+              Create Room
             </Link>
           </div>
         </div>

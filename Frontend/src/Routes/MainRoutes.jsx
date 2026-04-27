@@ -93,6 +93,18 @@ const MainRoutes = () => {
         />
         <Route
           path="/room"
+          element={<Navigate to="/room/join" replace />}
+        />
+        <Route
+          path="/room/join"
+          element={
+            <ProtectedRoute>
+              <Room />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/room/new"
           element={
             <ProtectedRoute>
               <Room />

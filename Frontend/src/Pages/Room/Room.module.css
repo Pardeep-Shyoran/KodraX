@@ -42,11 +42,26 @@
 	box-shadow: 0 10px 25px var(--box-shadow-color);
 }
 
+.cardHeader {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+}
+
+.formKicker {
+	color: var(--text-color4);
+	font-size: 0.82rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	margin: 0;
+}
+
 .formTitle {
 	color: var(--text-color2);
 	font-weight: 600;
-	font-size: 0.95rem;
-	margin-bottom: 0.25rem;
+	font-size: 1.05rem;
+	margin: 0;
 }
 
 .formInput {
@@ -106,6 +121,7 @@
 	font-size: 0.9rem;
 	color: var(--text-color4);
 	line-height: 1.45;
+	margin: 0;
 }
 
 .createLink {

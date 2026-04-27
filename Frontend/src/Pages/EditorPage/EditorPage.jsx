@@ -255,7 +255,7 @@ const EditorPage = () => {
     badgeType: "Idle",
   });
 
-  const roomInviteLink = `${window.location.origin}/room?roomId=${roomId}`;
+  const roomInviteLink = `${window.location.origin}/room/join?roomId=${roomId}`;
 
   const copyToClipboard = async (text) => {
     if (!navigator.clipboard?.writeText) {

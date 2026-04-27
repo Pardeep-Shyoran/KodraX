@@ -9,6 +9,10 @@ import UserProfileHeader from "../../components/UserProfileHeader/UserProfileHea
 import { createRoom, getMe } from "../../api/codeConfig";
 
 const Room = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isCreateMode = location.pathname.endsWith("/new");
+
   const { 
     register, 
     handleSubmit, 
@@ -19,17 +23,19 @@ const Room = () => {
   const [isCreatingRoom, setIsCreatingRoom] = useState(false);
   const [profileUsername, setProfileUsername] = useState("");
 
-   const navigate = useNavigate();
-   const location = useLocation();
-
-   useEffect(() => {
+  useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const roomIdFromQuery = params.get("roomId");
+    const roomIdFromQuery = params.get("roomId")?.trim() || "";
 
-    if (roomIdFromQuery) {
-      setValue("roomId", roomIdFromQuery);
+    if (isCreateMode) {
+      const existingRoomId = getValues("roomId")?.trim();
+      setValue("roomId", roomIdFromQuery || existingRoomId || uuidv4());
+      return;
     }
-   }, [location.search, setValue]);
+
+    // In join mode, clear stale room IDs when there is no invite query param.
+    setValue("roomId", roomIdFromQuery);
+  }, [getValues, isCreateMode, location.search, setValue]);
 
    useEffect(() => {
     let isMounted = true;
@@ -59,72 +65,52 @@ const Room = () => {
 
   const roomHandler = async (data) => {
     const resolvedUsername = profileUsername || data.userName?.trim();
+    const roomId = data.roomId?.trim();
 
-    if (!data.roomId || !data.roomName || !resolvedUsername) {
-      toast.error("Room ID, Room Name and User Name are required!");
+    if (!roomId || !resolvedUsername) {
+      toast.error("Room ID and User Name are required!");
       return;
     }
 
-    try {
-      await createRoom({
-        roomId: data.roomId,
-        roomName: data.roomName,
-        username: resolvedUsername,
-      });
-    } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        "Unable to verify/create room right now. Please try again.";
-      toast.error(message);
+    if (isCreateMode) {
+      const roomName = data.roomName?.trim();
+
+      if (!roomName) {
+        toast.error("Please enter Room Name.");
+        return;
+      }
+
+      try {
+        setIsCreatingRoom(true);
+        await createRoom({
+          roomId,
+          roomName,
+          username: resolvedUsername,
+        });
+
+        toast.success("Room created successfully. You are the owner.");
+        navigate(`/editor/${roomId}`, {
+          state: { username: resolvedUsername, roomId, roomName },
+        });
+      } catch (error) {
+        const message =
+          error?.response?.data?.message ||
+          "Unable to create room right now. Please try again.";
+        toast.error(message);
+      } finally {
+        setIsCreatingRoom(false);
+      }
       return;
     }
 
-    toast.success("Room joined successfully!");
-    navigate(`/editor/${data.roomId}`, {
-      state: { username: resolvedUsername, roomId: data.roomId, roomName: data.roomName || "" },
+    toast.success("Joining room...");
+    navigate(`/editor/${roomId}`, {
+      state: { username: resolvedUsername, roomId },
     });
   };
 
-  const createRoomHandler = async () => {
-    if (isCreatingRoom) {
-      return;
-    }
-
-    const newRoomId = uuidv4();
-    setValue("roomId", newRoomId);
-
-    const userName = profileUsername || getValues("userName")?.trim();
-    const roomName = getValues("roomName")?.trim();
-
-    if (!roomName) {
-      toast.error("Please enter Room Name.");
-      return;
-    }
-
-    if (!userName) {
-      toast.success("New Room ID generated.");
-      return;
-    }
-
-    try {
-      setIsCreatingRoom(true);
-      await createRoom({
-        roomId: newRoomId,
-        roomName,
-        username: userName,
-      });
-
-      setValue("roomId", newRoomId);
-      toast.success("Room created successfully. You are the owner.");
-    } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        "Unable to create room right now. Please try again.";
-      toast.error(message);
-    } finally {
-      setIsCreatingRoom(false);
-    }
-  };
+  const switchModePath = isCreateMode ? "/room/join" : "/room/new";
+  const switchModeLabel = isCreateMode ? "Join an existing room" : "Create a new room";
 
   return (
     <div className={styles.homeContainer}>
@@ -140,7 +126,18 @@ const Room = () => {
         </div>
 
         <form className={styles.formCard} onSubmit={handleSubmit(roomHandler)}>
-          <p className={styles.formTitle}>Paste Invitation Room ID</p>
+          <div className={styles.cardHeader}>
+            <p className={styles.formKicker}>{isCreateMode ? "Create room" : "Join room"}</p>
+            <h1 className={styles.formTitle}>
+              {isCreateMode ? "Start a new collaborative room" : "Join a shared room"}
+            </h1>
+          </div>
+
+          <p className={styles.helperText}>
+            {isCreateMode
+              ? "Room name is required only when you are creating a new room."
+              : "For joining, only the room ID and your username are required."}
+          </p>
 
           <div>
             <input
@@ -152,15 +149,17 @@ const Room = () => {
             {errors.roomId && <p className={styles.errorText}>{errors.roomId.message}</p>}
           </div>
 
-          <div>
-            <input
-              className={`${styles.formInput} ${errors.roomName ? styles["input-error"] : ""}`}
-              {...register("roomName", { required: "Room Name is required" })}
-              type="text"
-              placeholder="Enter Room Name"
-            />
-            {errors.roomName && <p className={styles.errorText}>{errors.roomName.message}</p>}
-          </div>
+          {isCreateMode && (
+            <div>
+              <input
+                className={`${styles.formInput} ${errors.roomName ? styles["input-error"] : ""}`}
+                {...register("roomName", { required: "Room Name is required" })}
+                type="text"
+                placeholder="Enter Room Name"
+              />
+              {errors.roomName && <p className={styles.errorText}>{errors.roomName.message}</p>}
+            </div>
+          )}
 
           <div>
             <input
@@ -174,18 +173,17 @@ const Room = () => {
           </div>
 
           <button className={styles.joinButton} type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Joining..." : "Join"}
+            {isCreateMode ? (isCreatingRoom ? "Creating..." : "Create Room") : isSubmitting ? "Joining..." : "Join Room"}
           </button>
 
           <p className={styles.helperText}>
-            If you don't have a room ID, create{" "}
+            {isCreateMode ? "Already have a room ID?" : "Need a fresh room for your team?"}{" "}
             <button
               className={styles.createLink}
               type="button"
-              onClick={createRoomHandler}
-              disabled={isCreatingRoom}
+              onClick={() => navigate(switchModePath)}
             >
-              {isCreatingRoom ? "creating..." : "new room"}
+              {switchModeLabel}
             </button>
           </p>
         </form>
