@@ -1,0 +1,66 @@
+.loaderScreen {
+  min-height: 100vh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(85, 141, 52, 0.2), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(139, 111, 71, 0.2), transparent 45%),
+    var(--background-color);
+  padding: 1.5rem;
+}
+
+.card {
+  width: min(460px, 100%);
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  background: var(--background-color-opacity);
+  box-shadow: 0 16px 45px var(--box-shadow-color);
+  backdrop-filter: blur(8px);
+  text-align: center;
+}
+
+.spinner {
+  width: 3rem;
+  height: 3rem;
+  display: inline-block;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.22);
+  border-top-color: var(--text-color2);
+  animation: spin 0.9s linear infinite;
+}
+
+.title {
+  margin-top: 1rem;
+  font-family: var(--font-family6);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.subtitle {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--text-color4);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1.6rem 1.2rem;
+  }
+
+  .title {
+    font-size: 1rem;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+  }
+}

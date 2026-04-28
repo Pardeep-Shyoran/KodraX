@@ -95,7 +95,11 @@ const Dashboard = () => {
         </div>
 
         {isLoadingRooms ? (
-          <p className={styles.infoText}>Fetching your rooms...</p>
+          <div className={styles.roomsLoader} role="status" aria-live="polite">
+            <span className={styles.roomsSpinner} aria-hidden="true" />
+            <p className={styles.roomsLoaderTitle}>Loading your rooms</p>
+            <p className={styles.roomsLoaderSubTitle}>Please wait while we fetch your workspace list...</p>
+          </div>
         ) : rooms.length === 0 ? (
           <p className={styles.infoText}>You have not created any rooms yet.</p>
         ) : (

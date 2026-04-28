@@ -169,6 +169,50 @@
   color: var(--text-color4);
 }
 
+.roomsLoader {
+  border: 1px solid var(--border-color);
+  background:
+    radial-gradient(circle at 18% 20%, rgba(85, 141, 52, 0.18), transparent 45%),
+    radial-gradient(circle at 80% 78%, rgba(139, 111, 71, 0.18), transparent 45%),
+    var(--background-color-opacity);
+  border-radius: 14px;
+  padding: 1.15rem 0.95rem;
+  box-shadow: 0 10px 22px var(--box-shadow-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.roomsSpinner {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.24);
+  border-top-color: var(--text-color2);
+  animation: roomsSpin 0.85s linear infinite;
+}
+
+.roomsLoaderTitle {
+  margin-top: 0.75rem;
+  color: var(--text-color);
+  font-family: var(--font-family6);
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.roomsLoaderSubTitle {
+  margin-top: 0.3rem;
+  color: var(--text-color4);
+  font-size: 0.88rem;
+}
+
+@keyframes roomsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .roomsGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

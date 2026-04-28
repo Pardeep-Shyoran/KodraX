@@ -9,6 +9,7 @@ import Room from "../Pages/Room/Room"
 import Register from "../Pages/Register/Register"
 import Login from "../Pages/Login/Login"
 import { verifyUserSession } from "../api/codeConfig"
+import AuthStatusLoader from "../components/AuthStatusLoader/AuthStatusLoader"
 
 const useAuthStatus = () => {
   const [isLoading, setIsLoading] = useState(true)
@@ -40,7 +41,7 @@ const ProtectedRoute = ({ children }) => {
   const { isLoading, isAuthenticated } = useAuthStatus()
 
   if (isLoading) {
-    return null
+    return <AuthStatusLoader />
   }
 
   if (!isAuthenticated) {
@@ -54,7 +55,7 @@ const PublicOnlyRoute = ({ children }) => {
   const { isLoading, isAuthenticated } = useAuthStatus()
 
   if (isLoading) {
-    return null
+    return <AuthStatusLoader />
   }
 
   if (isAuthenticated) {
@@ -68,7 +69,7 @@ const RootRoute = () => {
   const { isLoading, isAuthenticated } = useAuthStatus()
 
   if (isLoading) {
-    return null
+    return <AuthStatusLoader />
   }
 
   if (isAuthenticated) {
