@@ -21,14 +21,61 @@
   text-align: center;
 }
 
-.spinner {
-  width: 3rem;
-  height: 3rem;
-  display: inline-block;
-  border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.22);
-  border-top-color: var(--text-color2);
-  animation: spin 0.9s linear infinite;
+.logoContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1rem;
+  perspective: 1200px;
+}
+
+.kodraLogo {
+  width: 140px;
+  height: 140px;
+  animation: logoFloat 3.5s ease-in-out infinite;
+  filter: drop-shadow(0 12px 30px rgba(255, 165, 0, 0.3));
+}
+
+.checkmarkGroup {
+  animation: checkmarkAppear 2s ease-in-out infinite;
+  transform-origin: 100px 160px;
+}
+
+.checkmarkPart1 {
+  animation: part1Draw 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0s infinite;
+  transform-origin: 90px 140px;
+}
+
+.checkmarkPart2 {
+  animation: part2Draw 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s infinite;
+  transform-origin: 160px 140px;
+}
+
+.xGroup1 {
+  animation: xLine1Rotate 3.5s ease-in-out infinite;
+  transform-origin: 250px 170px;
+}
+
+.xGroup2 {
+  animation: xLine2Rotate 3.5s ease-in-out infinite;
+  transform-origin: 250px 170px;
+}
+
+.xLine1 {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: xDraw 1.2s ease-out 1.2s forwards infinite;
+}
+
+.xLine2 {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: xDraw 1.2s ease-out 1.35s forwards infinite;
+}
+
+.rotationGroup {
+  animation: spinCircle 8s linear infinite;
+  transform-origin: 175px 175px;
 }
 
 .title {
@@ -45,7 +92,101 @@
   color: var(--text-color4);
 }
 
-@keyframes spin {
+/* Floating animation */
+@keyframes logoFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Checkmark part 1 - short leg */
+@keyframes part1Draw {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Checkmark part 2 - long leg */
+@keyframes part2Draw {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) translateX(-20px);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+}
+
+/* X line draw animation */
+@keyframes xDraw {
+  0% {
+    stroke-dashoffset: 260;
+    opacity: 0.4;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+}
+
+/* Checkmark glow */
+@keyframes checkmarkAppear {
+  0%, 100% {
+    filter: drop-shadow(0 0 0 rgba(255, 165, 0, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(255, 165, 0, 0.6));
+  }
+}
+
+/* X rotation animation */
+@keyframes xLine1Rotate {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  55% {
+    transform: rotate(0deg) scale(1);
+  }
+  80% {
+    transform: rotate(8deg) scale(1.02);
+  }
+}
+
+@keyframes xLine2Rotate {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  55% {
+    transform: rotate(0deg) scale(1);
+  }
+  80% {
+    transform: rotate(-8deg) scale(1.02);
+  }
+}
+
+/* Rotate background circle */
+@keyframes spinCircle {
+  from {
+    transform: rotate(0deg);
+  }
   to {
     transform: rotate(360deg);
   }
@@ -54,6 +195,11 @@
 @media (max-width: 640px) {
   .card {
     padding: 1.6rem 1.2rem;
+  }
+
+  .kodraLogo {
+    width: 110px;
+    height: 110px;
   }
 
   .title {
